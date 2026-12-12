@@ -73,7 +73,7 @@ cd python && python run_all.py            # about 13 minutes
 python verify_independent.py              # optional cross-check
 ```
 
-The donor weights come from a non-convex optimization, so a single optimizer run can stop at a local optimum, and weights differ between Stata and Python. Fitting every state from six starts, and cross-checking with an independent solver, gives the same conclusion in every specification; p-values agree exactly in A and B and within two ranks elsewhere. Package versions are pinned in `requirements.txt`.
+The search over predictor weights is non-convex, and a single optimizer run can stop at a local optimum (Becker & Klößner 2018). The code therefore fits California and every placebo state from six starting points and keeps the best pre-period fit. This is why the Python weights differ from the 2024 Stata weights (`results/summary.md`: section 1 for Stata, section 2 for Python). `verify_independent.py` re-estimates everything with a separately written solver. It reproduces the permutation p-values exactly in specifications A and B. In C–F, California's placebo rank moves by at most two places (out of 8 to 14 states, California included), and no p-value in either implementation is below 0.21. Package versions are pinned in `requirements.txt`.
 
 ## Limitations
 
@@ -85,5 +85,6 @@ The donor weights come from a non-convex optimization, so a single optimizer run
 ## References
 
 - Abadie, A., Diamond, A., & Hainmueller, J. (2010). Synthetic control methods for comparative case studies: Estimating the effect of California's tobacco control program. *JASA*, 105(490), 493–505.
+- Becker, M., & Klößner, S. (2018). Fast and reliable computation of generalized synthetic controls. *Econometrics and Statistics*, 5, 1–19.
 - The Pew Charitable Trusts (2017). *The Effects of Changing Felony Theft Thresholds.*
 - U.S. Census Bureau. Business Dynamics Statistics.
