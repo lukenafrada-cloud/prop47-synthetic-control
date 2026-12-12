@@ -1,4 +1,9 @@
-"""Synthetic control fit (Abadie, Diamond & Hainmueller 2010) via pysyncon."""
+"""Synthetic control fit (Abadie, Diamond & Hainmueller 2010) via pysyncon.
+
+The outer optimization over predictor weights (V) is non-convex, so a single optimizer run
+can stop at a local optimum. `fit` therefore runs several optimizer/start combinations and
+keeps the one with the lowest pre-period error, the same idea as Stata synth's `allopt`.
+"""
 import warnings
 import numpy as np
 import pandas as pd
@@ -8,13 +13,13 @@ warnings.filterwarnings("ignore")
 
 PRE = list(range(2000, 2014))       # Prop 47 passed Nov 2014
 YEARS = list(range(2000, 2020))
+CONFIGS = [(m, i) for m in ("Nelder-Mead", "Powell", "COBYLA") for i in ("equal", "ols")]
 
 
-def fit(df, treated, donors, predictors, outcome="estabs_exit_rate", special_years=(2013, 2006, 2000)):
-    """Return (weights Series, gap Series indexed by year)."""
+def _dataprep(df, treated, donors, predictors, outcome, special_years):
     d = df[df["statenum"].isin(list(donors) + [treated])].copy()
     d["statenum"] = d["statenum"].astype(str)
-    dp = Dataprep(
+    return Dataprep(
         foo=d,
         predictors=list(predictors),
         predictors_op="mean",
@@ -27,10 +32,24 @@ def fit(df, treated, donors, predictors, outcome="estabs_exit_rate", special_yea
         controls_identifier=[str(x) for x in donors],
         time_optimize_ssr=PRE,
     )
-    s = Synth()
-    s.fit(dataprep=dp, optim_method="Nelder-Mead", optim_initial="equal")
+
+
+def fit(df, treated, donors, predictors, outcome="estabs_exit_rate", special_years=(2013, 2006, 2000)):
+    """Best-of-N fit. Returns (weights Series, gap Series indexed by year, config used)."""
+    dp = _dataprep(df, treated, donors, predictors, outcome, special_years)
     Z0, Z1 = dp.make_outcome_mats(time_period=YEARS)
-    return s.weights(round=3), Z1 - Z0 @ s.W
+    best = None
+    for method, init in CONFIGS:
+        try:
+            s = Synth()
+            s.fit(dataprep=dp, optim_method=method, optim_initial=init)
+        except Exception:
+            continue          # e.g. 'ols' start fails on collinear predictors
+        gap = Z1 - Z0 @ s.W
+        pre_mspe = float((gap.loc[PRE] ** 2).mean())
+        if best is None or pre_mspe < best[0]:
+            best = (pre_mspe, s.weights(round=3), gap, f"{method}/{init}")
+    return best[1], best[2], best[3]
 
 
 def placebo_test(df, pool, predictors, post_years, treated=6):
@@ -38,9 +57,9 @@ def placebo_test(df, pool, predictors, post_years, treated=6):
     units = [treated] + list(pool)
     res = {}
     for u in units:
-        w, gap = fit(df, u, [x for x in units if x != u], predictors)
+        w, gap, cfg = fit(df, u, [x for x in units if x != u], predictors)
         pre, post = gap.loc[PRE], gap.loc[post_years]
-        res[u] = {"weights": w[w > 0].to_dict(), "gap": gap,
+        res[u] = {"weights": w[w > 0].to_dict(), "gap": gap, "config": cfg,
                   "pre_rmspe": float(np.sqrt((pre ** 2).mean())),
                   "post_rmspe": float(np.sqrt((post ** 2).mean())),
                   "post_mean": float(post.mean())}
