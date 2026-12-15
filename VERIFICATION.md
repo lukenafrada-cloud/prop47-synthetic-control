@@ -32,7 +32,7 @@ Every factual claim in this README was checked on December 9, 2026 against the 2
 | Check | Result |
 |---|---|
 | Balance table (paper Table 2) | Reproduced exactly: 48.70 vs 42.06; 22.12% vs 19.66%; 32.00 vs 32.37; 0.9% vs 1.0%; 7.76% vs 6.12% |
-| Gap path (paper Figure 1) | Matches |
+| Gap path (paper Figure 1) | Does not match with the Table 1 weights. Reproduced by R Synth on the do-file specification (FL 0.478, MI 0.401, NC 0.100, ID 0.017), within 0.023 pp per year of the published line; see `R/replicate_2024_figure1.R` |
 | Paper-weight gaps 2015–2019 | −0.32, +0.47, +0.25, −0.11, +0.49 (mean +0.16), from two separate builds |
 | Do file donor list | 14 states including Texas (FIPS 48) |
 | Do file predictors | Total `pce` and `pop_change` (levels) |
