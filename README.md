@@ -8,7 +8,7 @@
 
 ## Question
 
-In November 2014, California's Proposition 47 raised the felony theft threshold from $400 to $950. A decade of headlines blamed it for retail store closures. A Pew study of 30 states found that raising felony thresholds did not raise property crime. We asked a narrower question: did Prop 47 raise the rate at which California retail establishments close?
+In November 2014, California's Proposition 47 made $950 the effective felony line for retail theft by requiring that theft and shoplifting of $950 or less be charged as misdemeanors. A decade of headlines blamed it for retail store closures. A Pew study of 30 states found that raising felony thresholds did not raise property crime. We asked a narrower question: did Prop 47 raise the rate at which California retail establishments close?
 
 ## Method
 
